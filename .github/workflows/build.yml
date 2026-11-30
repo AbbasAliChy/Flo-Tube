@@ -19,13 +19,9 @@ permissions:
   contents: read
 
 env:
-  # Certificate of the official Flow release key. IzzyOnDroid and every
-  # installed client pin this value; an APK signed with anything else cannot
-  # be installed as an update. Changing it forces every user to reinstall.
-  EXPECTED_SIGNER_SHA256: 4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40
-  # Certificate of the nightly key. Every nightly must carry it so each one
-  # installs over the previous nightly without an uninstall.
-  EXPECTED_NIGHTLY_SIGNER_SHA256: e42225b5ab3ac68236e54567ef0c4878afbafcdd3d438fbaba343e2d70425bf0
+  # Fingerprints for Flo Tube's independently managed signing keys.
+  EXPECTED_SIGNER_SHA256: ${{ secrets.RELEASE_SIGNER_SHA256 }}
+  EXPECTED_NIGHTLY_SIGNER_SHA256: ${{ secrets.NIGHTLY_SIGNER_SHA256 }}
 
 # checks, tests, lint and build run on separate runners at the same time, and
 # both publish jobs wait for all four. The CI Gradle properties replace the
@@ -328,8 +324,8 @@ jobs:
             echo "OK nightly -> $actual"
           fi
           mkdir -p dist-nightly
-          cp "$src" "dist-nightly/flow-nightly-${GITHUB_RUN_NUMBER}.apk"
-          (cd dist-nightly && sha256sum flow-nightly-*.apk | tee checksums.txt)
+          cp "$src" "dist-nightly/flotube-nightly-${GITHUB_RUN_NUMBER}.apk"
+          (cd dist-nightly && sha256sum flotube-nightly-*.apk | tee checksums.txt)
 
       # Unit tests run before R8; this reads the shrunk dex for Gson models and generic
       # signatures R8 could have dropped (#996, #964).
@@ -388,7 +384,7 @@ jobs:
           foss_limit=29500000
           foss_bytes=$(stat --format='%s' app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release*.apk)
           if (( foss_bytes > foss_limit )); then
-            printf 'flow-foss-arm64-v8a.apk is %d bytes, over the %d byte budget.\n' "$foss_bytes" "$foss_limit" >&2
+            printf 'flotube-foss-arm64-v8a.apk is %d bytes, over the %d byte budget.\n' "$foss_bytes" "$foss_limit" >&2
             exit 1
           fi
 
@@ -397,7 +393,7 @@ jobs:
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
-          name: flow-github-universal-release-apk
+          name: flotube-github-universal-release-apk
           path: app/build/outputs/apk/github/release/app-github-universal-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -407,7 +403,7 @@ jobs:
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
-          name: flow-github-arm64-release-apk
+          name: flotube-github-arm64-release-apk
           path: app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -417,7 +413,7 @@ jobs:
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
-          name: flow-github-armeabi-v7a-release-apk
+          name: flotube-github-armeabi-v7a-release-apk
           path: app/build/outputs/apk/github/release/app-github-armeabi-v7a-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -427,7 +423,7 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
-          name: flow-nightly-apk
+          name: flotube-nightly-apk
           path: dist-nightly/*
           if-no-files-found: error
           retention-days: 14
@@ -435,7 +431,7 @@ jobs:
       - name: Upload FOSS universal APK
         uses: actions/upload-artifact@v7
         with:
-          name: flow-foss-universal-release-apk
+          name: flotube-foss-universal-release-apk
           path: app/build/outputs/apk/foss/release/app-foss-universal-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -444,7 +440,7 @@ jobs:
       - name: Upload FOSS ARM64 APK
         uses: actions/upload-artifact@v7
         with:
-          name: flow-foss-arm64-release-apk
+          name: flotube-foss-arm64-release-apk
           path: app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -453,7 +449,7 @@ jobs:
       - name: Upload FOSS ARMv7 APK
         uses: actions/upload-artifact@v7
         with:
-          name: flow-foss-armeabi-v7a-release-apk
+          name: flotube-foss-armeabi-v7a-release-apk
           path: app/build/outputs/apk/foss/release/app-foss-armeabi-v7a-release*.apk
           if-no-files-found: error
           retention-days: 14
@@ -464,7 +460,7 @@ jobs:
       - name: Upload R8 mappings
         uses: actions/upload-artifact@v7
         with:
-          name: flow-r8-mappings
+          name: flotube-r8-mappings
           path: app/build/outputs/mapping/*/mapping.txt
           if-no-files-found: warn
           retention-days: 90
@@ -496,7 +492,7 @@ jobs:
       - name: Download nightly APK
         uses: actions/download-artifact@v8
         with:
-          name: flow-nightly-apk
+          name: flotube-nightly-apk
           path: dist-nightly/
 
       - name: Move the nightly tag and replace its assets
@@ -505,16 +501,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          apk="flow-nightly-${GITHUB_RUN_NUMBER}.apk"
+          apk="flotube-nightly-${GITHUB_RUN_NUMBER}.apk"
           runs="nightly-note-runs.json"
           test -f "dist-nightly/$apk"
           mkdir -p nightly-state
           previous_run="$GITHUB_RUN_NUMBER"
           if gh release view nightly >/dev/null 2>&1; then
             assets="$(gh release view nightly --json assets --jq '.assets[].name')"
-            last_apk="$(printf '%s\n' "$assets" | grep -E '^flow-nightly-[0-9]+\.apk$' | head -n 1 || true)"
+            last_apk="$(printf '%s\n' "$assets" | grep -E '^flotube-nightly-[0-9]+\.apk$' | head -n 1 || true)"
             if [ -n "$last_apk" ]; then
-              previous_run="${last_apk#flow-nightly-}"
+              previous_run="${last_apk#flotube-nightly-}"
               previous_run="${previous_run%.apk}"
             fi
             if printf '%s\n' "$assets" | grep -qx "$runs"; then
@@ -523,7 +519,7 @@ jobs:
           fi
           # Built before the tag moves, so a failure here leaves the previous nightly intact.
           python3 .github/scripts/nightly_notes.py \
-            --intro "Built from ${GITHUB_SHA::7} by run ${GITHUB_RUN_NUMBER}. Installs next to the stable app as Flow Nightly and updates itself from here." \
+            --intro "Built from ${GITHUB_SHA::7} by run ${GITHUB_RUN_NUMBER}. Installs next to the stable app as Flo Tube Nightly and updates itself from here." \
             --run "$GITHUB_RUN_NUMBER" --previous-run "$previous_run" \
             --runs-in "nightly-state/$runs" --runs-out "dist-nightly/$runs" \
             > nightly-body.md
@@ -531,7 +527,7 @@ jobs:
             gh api -X PATCH "repos/$GH_REPO/git/refs/tags/nightly" -f sha="$GITHUB_SHA" -F force=true >/dev/null
           else
             gh release create nightly --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "Flow nightly" --notes "Rolling nightly build."
+              --title "Flo Tube nightly" --notes "Rolling nightly build."
           fi
           gh release upload nightly "dist-nightly/$apk" dist-nightly/checksums.txt "dist-nightly/$runs" --clobber
           for old in $(gh release view nightly --json assets --jq '.assets[].name'); do
@@ -540,7 +536,7 @@ jobs:
             fi
           done
           gh release edit nightly --prerelease --latest=false \
-            --title "Flow nightly ${GITHUB_RUN_NUMBER}" \
+            --title "Flo Tube nightly ${GITHUB_RUN_NUMBER}" \
             --notes-file nightly-body.md
 
   release:
@@ -559,28 +555,28 @@ jobs:
       - name: Download release APKs
         uses: actions/download-artifact@v8
         with:
-          pattern: flow-*-release-apk
+          pattern: flotube-*-release-apk
           path: dist/
           merge-multiple: true
 
-      # flow.apk and flow-foss.apk are the universal builds and are a public
+      # flotube.apk and flotube-foss.apk are the universal builds and are a public
       # contract: IzzyOnDroid matches release assets by file name, and the
       # README links to them directly. Do not rename or drop them without
       # first updating the IzzyOnDroid entry for io.github.aedev.flow.
       - name: Rename APKs for release
         run: |
           set -euo pipefail
-          mv dist/app-github-universal-release.apk   dist/flow.apk
-          mv dist/app-foss-universal-release.apk     dist/flow-foss.apk
-          mv dist/app-github-arm64-v8a-release.apk   dist/flow-arm64-v8a.apk
-          mv dist/app-github-armeabi-v7a-release.apk dist/flow-armeabi-v7a.apk
-          mv dist/app-foss-arm64-v8a-release.apk     dist/flow-foss-arm64-v8a.apk
-          mv dist/app-foss-armeabi-v7a-release.apk   dist/flow-foss-armeabi-v7a.apk
+          mv dist/app-github-universal-release.apk   dist/flotube.apk
+          mv dist/app-foss-universal-release.apk     dist/flotube-foss.apk
+          mv dist/app-github-arm64-v8a-release.apk   dist/flotube-arm64-v8a.apk
+          mv dist/app-github-armeabi-v7a-release.apk dist/flotube-armeabi-v7a.apk
+          mv dist/app-foss-arm64-v8a-release.apk     dist/flotube-foss-arm64-v8a.apk
+          mv dist/app-foss-armeabi-v7a-release.apk   dist/flotube-foss-armeabi-v7a.apk
 
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum flow*.apk > checksums.txt
+          sha256sum flotube*.apk > checksums.txt
           cat checksums.txt
 
       - name: Get version from tag
@@ -592,22 +588,22 @@ jobs:
           RELEASE_VERSION: ${{ steps.get_version.outputs.VERSION }}
         run: |
           test -s release-notes.md
-          grep -Fqx "# Flow ${RELEASE_VERSION}" release-notes.md
+          grep -Fqx "# Flo Tube ${RELEASE_VERSION}" release-notes.md
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.get_version.outputs.VERSION }}
-          name: Flow ${{ steps.get_version.outputs.VERSION }}
+          name: Flo Tube ${{ steps.get_version.outputs.VERSION }}
           body_path: release-notes.md
           generate_release_notes: false
           files: |
-            dist/flow.apk
-            dist/flow-foss.apk
-            dist/flow-arm64-v8a.apk
-            dist/flow-armeabi-v7a.apk
-            dist/flow-foss-arm64-v8a.apk
-            dist/flow-foss-armeabi-v7a.apk
+            dist/flotube.apk
+            dist/flotube-foss.apk
+            dist/flotube-arm64-v8a.apk
+            dist/flotube-armeabi-v7a.apk
+            dist/flotube-foss-arm64-v8a.apk
+            dist/flotube-foss-armeabi-v7a.apk
             dist/checksums.txt
           draft: false
           prerelease: false
