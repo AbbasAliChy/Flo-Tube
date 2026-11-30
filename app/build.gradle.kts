@@ -102,10 +102,6 @@ android {
             buildConfigField("Boolean", "UPDATER_ENABLED", "true")
             buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1526515771021328514\"")
         }
-        create("foss") {
-            dimension = "version"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
-        }
     }
 
     buildFeatures {
@@ -244,7 +240,7 @@ configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") }.configur
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// Stable FOSS and GitHub variants share the same startup profile (#1301).
+// The single GitHub stable variant uses the shared startup profile (#1301).
 baselineProfile {
     mergeIntoMain = true
 }
