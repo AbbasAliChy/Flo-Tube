@@ -197,7 +197,7 @@ jobs:
             echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "Release keystore decoded."
           elif [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
-            # A tag build publishes to GitHub Releases and IzzyOnDroid. Without
+            # A tag build publishes Flo Tube releases to GitHub. Without
             # the keystore, app/build.gradle.kts falls back to signingConfig =
             # null and produces UNSIGNED APKs, which cannot be installed and
             # would break the update path for every existing user.
@@ -380,15 +380,6 @@ jobs:
             echo '> Release APKs are uploaded individually without compression; GitHub release APKs are built on tags only. Nightly remains a compressed artifact on regular CI runs.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-          # IzzyOnDroid ships the FOSS arm64-v8a APK and caps it at 30 MB; fail with a 0.5 MB margin so growth is seen before a release.
-          foss_limit=29500000
-          foss_bytes=$(stat --format='%s' app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release*.apk)
-          if (( foss_bytes > foss_limit )); then
-            printf 'flotube-foss-arm64-v8a.apk is %d bytes, over the %d byte budget.\n' "$foss_bytes" "$foss_limit" >&2
-            exit 1
-          fi
-
-      # The universal APKs are the README's download for any device; IzzyOnDroid ships the FOSS arm64-v8a APK.
       - name: Upload GitHub universal APK
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
