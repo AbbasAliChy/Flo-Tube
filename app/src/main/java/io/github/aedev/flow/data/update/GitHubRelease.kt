@@ -7,8 +7,8 @@ import java.time.Instant
 
 private val ReleaseJson = Json { ignoreUnknownKeys = true }
 private const val SHA256_PREFIX = "sha256:"
-private const val FOSS_PREFIX = "flow-foss"
-private const val UNIVERSAL_APK = "flow.apk"
+private const val FOSS_PREFIX = "flotube-foss"\nprivate const val LEGACY_FOSS_PREFIX = "flow-foss"
+private const val UNIVERSAL_APK = "flotube.apk"\nprivate const val LEGACY_UNIVERSAL_APK = "flow.apk"
 private const val APK_SUFFIX = ".apk"
 private val NightlyApk = Regex("""flow-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
 
@@ -73,7 +73,7 @@ internal fun GitHubRelease.toNightlyReleaseIfNewer(currentRun: Int): AppRelease?
 
 /**
  * The github-flavour APK for this device: the split build for its preferred ABI, else the universal
- * `flow.apk`, else any github APK. Foss builds are never picked; they are signed for other stores.
+ * `flotube.apk`, else any github APK. Foss builds are never picked; they are signed for other stores.
  */
 internal fun selectApk(
     assets: List<GitHubAsset>,
@@ -81,15 +81,15 @@ internal fun selectApk(
 ): GitHubAsset? {
     val github =
         assets.filter {
-            it.name.endsWith(APK_SUFFIX, ignoreCase = true) && !it.name.startsWith(FOSS_PREFIX, ignoreCase = true)
+            it.name.endsWith(APK_SUFFIX, ignoreCase = true) && !it.name.startsWith(FOSS_PREFIX, ignoreCase = true) && !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
         }
-    val splits = github.filter { asset -> supportedAbis.any { asset.name.equals("flow-$it.apk", ignoreCase = true) } }
+    val splits = github.filter { asset -> supportedAbis.any { (asset.name.equals("flotube-$it.apk", ignoreCase = true) || asset.name.equals("flow-$it.apk", ignoreCase = true)) } }
     if (splits.isNotEmpty()) {
-        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { it.name.equals("flow-$abi.apk", ignoreCase = true) } }
+        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { (it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true)) } }
     }
     val publishesSplits = github.any { it.name.startsWith("flow-", ignoreCase = true) }
-    if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) }) return null
-    return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
+    if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) || it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }) return null
+    return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull { it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
 }
 
 private fun GitHubAsset.toReleaseApk(): ReleaseApk =
