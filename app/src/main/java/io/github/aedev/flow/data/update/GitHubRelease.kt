@@ -83,11 +83,16 @@ internal fun selectApk(
 ): GitHubAsset? {
     val github =
         assets.filter {
-            it.name.endsWith(APK_SUFFIX, ignoreCase = true) &&\n                !it.name.startsWith(FOSS_PREFIX, ignoreCase = true) &&\n                !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
+            it.name.endsWith(APK_SUFFIX, ignoreCase = true) &&
+                !it.name.startsWith(FOSS_PREFIX, ignoreCase = true) &&
+                !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
         }
-    val splits =\n        github.filter { asset -> supportedAbis.any { abi -> asset.name.equals("flotube-$abi.apk", ignoreCase = true) || asset.name.equals("flow-$abi.apk", ignoreCase = true) } }
+    val splits =
+        github.filter { asset -> supportedAbis.any { abi -> asset.name.equals("flotube-$abi.apk", ignoreCase = true) || asset.name.equals("flow-$abi.apk", ignoreCase = true) } }
     if (splits.isNotEmpty()) {
-        return supportedAbis.firstNotNullOfOrNull { abi ->\n            splits.firstOrNull { it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true) }\n        }
+        return supportedAbis.firstNotNullOfOrNull { abi ->
+            splits.firstOrNull { it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true) }
+        }
     }
     val publishesSplits = github.any { it.name.startsWith("flotube-", ignoreCase = true) || it.name.startsWith("flow-", ignoreCase = true) }
     if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) || it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }) return null
