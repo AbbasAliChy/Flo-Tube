@@ -2,7 +2,7 @@ name: Android CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feat/flo-tube-identity-updater ]
     tags:
       - 'v*'
   pull_request:
