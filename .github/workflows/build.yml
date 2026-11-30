@@ -284,7 +284,7 @@ jobs:
             app/build/outputs/apk/foss/release/app-foss-armeabi-v7a-release.apk
           )
 
-          status=0
+          if [ -z "$EXPECTED_SIGNER_SHA256" ]; then\n            echo "::error::Set RELEASE_SIGNER_SHA256 in repository secrets."\n            exit 1\n          fi\n          status=0
           for apk in "${apks[@]}"
           do
             if [ ! -f "$apk" ]; then
