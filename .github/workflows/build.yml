@@ -284,7 +284,11 @@ jobs:
             app/build/outputs/apk/foss/release/app-foss-armeabi-v7a-release.apk
           )
 
-          if [ -z "$EXPECTED_SIGNER_SHA256" ]; then\n            echo "::error::Set RELEASE_SIGNER_SHA256 in repository secrets."\n            exit 1\n          fi\n          status=0
+          if [ -z "$EXPECTED_SIGNER_SHA256" ]; then
+            echo "::error::Set RELEASE_SIGNER_SHA256 in repository secrets."
+            exit 1
+          fi
+          status=0
           for apk in "${apks[@]}"
           do
             if [ ! -f "$apk" ]; then
@@ -313,6 +317,10 @@ jobs:
           src=app/build/outputs/apk/github/nightly/app-github-universal-nightly.apk
           test -f "$src"
           if [ "$NIGHTLY_SIGNED" = "true" ]; then
+            if [ -z "$EXPECTED_NIGHTLY_SIGNER_SHA256" ]; then
+              echo "::error::Set NIGHTLY_SIGNER_SHA256 in repository secrets."
+              exit 1
+            fi
             apksigner=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner -type f | sort -V | tail -1)
             actual=$("$apksigner" verify --print-certs "$src" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
             if [ "$actual" != "$EXPECTED_NIGHTLY_SIGNER_SHA256" ]; then
