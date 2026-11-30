@@ -167,7 +167,8 @@ Each release has six APKs: three device types, each in a GitHub build and a FOSS
 To ensure the authenticity of the APK and verify it has not been tampered with, you can check the signing certificate fingerprint using tools like [AppVerifier](https://github.com/soupslurpr/AppVerifier).
 
 **Release Certificate SHA-256 Fingerprint:**
-`43:22:29:4E:D4:CA:A2:D4:29:41:40:09:58:18:08:0F:FE:8A:CC:1F:BE:3C:DC:76:10:7D:F4:5C:52:86:BE:40`
+
+Not published yet. Flo Tube's release fingerprint will be added after its dedicated release keystore is generated and verified.
 
 ---
 
