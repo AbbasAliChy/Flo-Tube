@@ -4,7 +4,8 @@
     <img alt="Flow. Privacy-first YouTube and YouTube Music for Android, with recommendations that stay on your phone." src="https://assets.flow-tube.org/v1/banners/flow-android-light.svg" width="100%">
   </picture>
 
-  <h1>Flo Tube</h1>\n  <h3>A community-maintained fork of Flow, a privacy-respecting YouTube and YouTube Music client for Android.</h3>
+  <h1>Flo Tube</h1>
+  <h3>A community-maintained fork of Flow, a privacy-respecting YouTube and YouTube Music client for Android.</h3>
 
   <p>
   <a href="https://github.com/AbbasAliChy/Flo-Tube/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-github-dark.svg"><img alt="Get it on GitHub" src="https://assets.flow-tube.org/v1/badges/pill/get-github-light.svg" height="60"></picture></a>
