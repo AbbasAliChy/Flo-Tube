@@ -87,7 +87,7 @@ internal fun selectApk(
     if (splits.isNotEmpty()) {
         return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { (it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true)) } }
     }
-    val publishesSplits = github.any { it.name.startsWith("flow-", ignoreCase = true) }
+    val publishesSplits = github.any { it.name.startsWith("flotube-", ignoreCase = true) || it.name.startsWith("flow-", ignoreCase = true) }
     if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) || it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }) return null
     return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull { it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
 }
