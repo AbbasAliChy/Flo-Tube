@@ -141,23 +141,21 @@ Flow gives you both. The recommendation engine learns what you like by analyzing
 
 <div align="center">
   <a href="https://github.com/AbbasAliChy/Flo-Tube/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-github-dark.svg"><img alt="Get it on GitHub" src="https://assets.flow-tube.org/v1/badges/pill/get-github-light.svg" height="60"></picture></a>
-  <a href="https://apt.izzysoft.de/packages/io.github.aedev.flow"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-dark.svg"><img alt="Get it on IzzyOnDroid" src="https://assets.flow-tube.org/v1/badges/pill/get-izzyondroid-light.svg" height="60"></picture></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/AbbasAliChy/Flo-Tube/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src="https://assets.flow-tube.org/v1/badges/pill/get-obtainium-light.svg" height="60"></picture></a>
 </div>
 
 #### Which APK should I download?
 
-Each release has six APKs: three device types, each in a GitHub build and a FOSS build.
+Each release has three APKs for different Android device architectures.
 
-| Your device | GitHub build | FOSS build |
-| :--- | :--- | :--- |
-| Most phones and tablets (64-bit, `arm64-v8a`) | `flotube-arm64-v8a.apk` | `flotube-foss-arm64-v8a.apk` |
-| Older 32-bit phones (`armeabi-v7a`) | `flotube-armeabi-v7a.apk` | `flotube-foss-armeabi-v7a.apk` |
-| Any device (universal, larger download) | `flotube.apk` | `flotube-foss.apk` |
+| Your device | APK |
+| :--- | :--- |
+| Most phones and tablets (64-bit, `arm64-v8a`) | `flotube-arm64-v8a.apk` |
+| Older 32-bit phones (`armeabi-v7a`) | `flotube-armeabi-v7a.apk` |
+| Any device (universal, larger download) | `flotube.apk` |
 
 - **Not sure?** `flotube-arm64-v8a.apk` works on almost every phone. `flotube.apk` works on all of them.
-- **GitHub build:** updates itself from inside the app and supports Discord Rich Presence.
-- **FOSS build:** the same app without the built-in updater and the Discord integration. This is the build on IzzyOnDroid; update it through IzzyOnDroid or Obtainium.
+- **Flo Tube:** updates itself from inside the app and supports Discord Rich Presence.
 - `checksums.txt` in each release lists the SHA-256 of every APK.
 
 ### Requirements 
