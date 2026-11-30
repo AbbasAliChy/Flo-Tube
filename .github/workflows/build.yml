@@ -22,9 +22,8 @@ env:
   # Fingerprints for Flo Tube's independently managed signing keys.
   EXPECTED_SIGNER_SHA256: ${{ secrets.RELEASE_SIGNER_SHA256 }}
 
-# checks, tests, lint and build run on separate runners at the same time, and
-# both publish jobs wait for all four. The CI Gradle properties replace the
-# --max-workers=1 that #1011 needed when everything shared one runner.
+# Checks, tests and lint run on pushes. APK builds run only for version tags.
+# The release waits for all required jobs. CI Gradle properties configure workers.
 jobs:
   checks:
     name: Checks
@@ -149,9 +148,10 @@ jobs:
           --build-cache --stacktrace
 
   # Stable-only build and release pipeline.
-# This commit retriggers CI after enabling the workflow on the default branch.
   build:
     name: Build Stable APKs
+    # Save Actions minutes: build APKs only for version tags, not every push.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
