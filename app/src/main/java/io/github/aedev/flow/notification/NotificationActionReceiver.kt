@@ -9,7 +9,6 @@ import android.util.Log
  * BroadcastReceiver for handling notification action clicks
  */
 class NotificationActionReceiver : BroadcastReceiver() {
-
     companion object {
         const val ACTION_CANCEL_DOWNLOAD = "io.github.abbasalichy.flotube.action.CANCEL_DOWNLOAD"
         const val ACTION_RETRY_DOWNLOAD = "io.github.abbasalichy.flotube.action.RETRY_DOWNLOAD"
@@ -38,7 +37,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleCancelDownload(context: Context, intent: Intent) {
+    private fun handleCancelDownload(
+        context: Context,
+        intent: Intent,
+    ) {
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
         val downloadId = intent.getLongExtra(EXTRA_DOWNLOAD_ID, -1)
 
@@ -49,13 +51,17 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
         // Cancel the actual download task in system DownloadManager
         if (downloadId != -1L) {
-            val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+            val downloadManager =
+                context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
             downloadManager.remove(downloadId)
             Log.d("NotificationAction", "Download cancelled in system DownloadManager: $downloadId")
         }
     }
 
-    private fun handleRetryDownload(context: Context, intent: Intent) {
+    private fun handleRetryDownload(
+        context: Context,
+        intent: Intent,
+    ) {
         val videoId = intent.getStringExtra(EXTRA_VIDEO_ID)
         val videoTitle = intent.getStringExtra(EXTRA_VIDEO_TITLE)
 
@@ -64,21 +70,30 @@ class NotificationActionReceiver : BroadcastReceiver() {
         Log.d("NotificationAction", "Retrying download for: $videoTitle (ID: $videoId)")
     }
 
-    private fun handlePauseDownload(context: Context, intent: Intent) {
+    private fun handlePauseDownload(
+        context: Context,
+        intent: Intent,
+    ) {
         val downloadId = intent.getLongExtra(EXTRA_DOWNLOAD_ID, -1)
 
         // TODO: Pause the download
         Log.d("NotificationAction", "Pausing download: $downloadId")
     }
 
-    private fun handleResumeDownload(context: Context, intent: Intent) {
+    private fun handleResumeDownload(
+        context: Context,
+        intent: Intent,
+    ) {
         val downloadId = intent.getLongExtra(EXTRA_DOWNLOAD_ID, -1)
 
         // TODO: Resume the download
         Log.d("NotificationAction", "Resuming download: $downloadId")
     }
 
-    private fun handleDismissNotification(context: Context, intent: Intent) {
+    private fun handleDismissNotification(
+        context: Context,
+        intent: Intent,
+    ) {
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
 
         if (notificationId != -1) {
