@@ -20,8 +20,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val STABLE_RELEASE_API = "https://api.github.com/repos/AbbasAliChy/Flo-Tube/releases/latest"
-private const val NIGHTLY_RELEASE_API = "https://api.github.com/repos/AbbasAliChy/Flo-Tube/releases/tags/nightly"
-private const val NIGHTLY_CHANNEL = "nightly"
 private const val GITHUB_JSON = "application/vnd.github+json"
 
 /** How the automatic checks space themselves out and which releases they may show. */
@@ -55,7 +53,7 @@ internal object UpdateSchedule {
 }
 
 /**
- * The one place Flow asks GitHub about releases. The launch check, the background worker and the
+ * The one place Flo Tube asks GitHub about stable releases. The launch check, the background worker and the
  * Settings button all come through here, so a cold start never fetches twice and a skipped version
  * stays skipped everywhere.
  */
@@ -67,7 +65,6 @@ class UpdateRepository
         private val dataManager: LocalDataManager,
     ) {
         private val mutex = Mutex()
-        private val isNightly = BuildConfig.UPDATE_CHANNEL == NIGHTLY_CHANNEL
         private val _latest = MutableStateFlow<AppRelease?>(null)
         private var fetchedThisProcess = false
 
@@ -113,7 +110,7 @@ class UpdateRepository
                     val request =
                         Request
                             .Builder()
-                            .url(if (isNightly) NIGHTLY_RELEASE_API else STABLE_RELEASE_API)
+                            .url(STABLE_RELEASE_API)
                             .header("Accept", GITHUB_JSON)
                             .cacheControl(CacheControl.FORCE_NETWORK)
                             .build()
@@ -123,12 +120,7 @@ class UpdateRepository
                     }
                 }
             val parsed = parseGitHubRelease(body)
-            val release =
-                if (isNightly) {
-                    parsed.toNightlyReleaseIfNewer(BuildConfig.NIGHTLY_RUN)
-                } else {
-                    parsed.toAppReleaseIfNewer(BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList())
-                }
+            val release = parsed.toAppReleaseIfNewer(BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList())
             dataManager.setLastUpdateCheck(System.currentTimeMillis())
             _latest.value = release
             fetchedThisProcess = true
