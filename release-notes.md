@@ -1,9 +1,9 @@
-# Flow v3.0.5
+# Flo Tube v3.0.5
 
 **Release date:** 2026-11-16
 **Status:** Stable
 
-Enjoying Flow? Consider supporting its development on [Open Collective](https://opencollective.com/flow-tube) or [Patreon](https://patreon.com/A_EDev) to help keep the app free, open source, ad-free, and improving!
+Flo Tube is an independently maintained fork of Flow. This initial release retains the upstream v3.0.5 feature set.
 
 ## Highlights
 
