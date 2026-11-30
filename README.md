@@ -1,9 +1,4 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://assets.flow-tube.org/v1/banners/flow-android-dark.svg">
-    <img alt="Flow. Privacy-first YouTube and YouTube Music for Android, with recommendations that stay on your phone." src="https://assets.flow-tube.org/v1/banners/flow-android-light.svg" width="100%">
-  </picture>
-
   <h1>Flo Tube</h1>
   <h3>A community-maintained fork of Flow, a privacy-respecting YouTube and YouTube Music client for Android.</h3>
 
@@ -23,7 +18,7 @@
   </p>
 
   <p>
-    Flow is a YouTube client built with Jetpack Compose and Material 3.<br>
+    Flo Tube is a community-maintained fork of Flow, a YouTube client built with Jetpack Compose and Material 3.<br>
     It includes FlowNeuro, a recommendation engine that runs entirely on your device — no accounts, no tracking, no data leaves your phone.
   </p>
   
@@ -38,7 +33,7 @@
 
 ---
 
-## Why Flow?
+## Why Flo Tube?
 
 Most open-source YouTube clients give you playback but no way to discover new content. You either use the official app and get tracked, or you use an alternative and lose recommendations entirely.
 
