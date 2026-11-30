@@ -88,15 +88,36 @@ internal fun selectApk(
                 !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
         }
     val splits =
-        github.filter { asset -> supportedAbis.any { abi -> asset.name.equals("flotube-$abi.apk", ignoreCase = true) || asset.name.equals("flow-$abi.apk", ignoreCase = true) } }
+        github.filter { asset ->
+            supportedAbis.any { abi ->
+                asset.name.equals("flotube-$abi.apk", ignoreCase = true) ||
+                    asset.name.equals("flow-$abi.apk", ignoreCase = true)
+            }
+        }
     if (splits.isNotEmpty()) {
         return supportedAbis.firstNotNullOfOrNull { abi ->
-            splits.firstOrNull { it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true) }
+            splits.firstOrNull { asset ->
+                asset.name.equals("flotube-$abi.apk", ignoreCase = true) ||
+                    asset.name.equals("flow-$abi.apk", ignoreCase = true)
+            }
         }
     }
-    val publishesSplits = github.any { it.name.startsWith("flotube-", ignoreCase = true) || it.name.startsWith("flow-", ignoreCase = true) }
-    if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) || it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }) return null
-    return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull { it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
+    val publishesSplits =
+        github.any { asset ->
+            asset.name.startsWith("flotube-", ignoreCase = true) ||
+                asset.name.startsWith("flow-", ignoreCase = true)
+        }
+    if (publishesSplits &&
+        github.none { asset ->
+            asset.name.equals(UNIVERSAL_APK, ignoreCase = true) ||
+                asset.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true)
+        }
+    ) {
+        return null
+    }
+    return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) }
+        ?: github.firstOrNull { it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }
+        ?: github.firstOrNull()
 }
 
 private fun GitHubAsset.toReleaseApk(): ReleaseApk =
