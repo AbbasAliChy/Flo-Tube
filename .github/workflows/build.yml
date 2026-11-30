@@ -149,6 +149,7 @@ jobs:
           --build-cache --stacktrace
 
   # Stable-only build and release pipeline.
+# This commit retriggers CI after enabling the workflow on the default branch.
   build:
     name: Build Stable APKs
     runs-on: ubuntu-24.04
