@@ -244,8 +244,7 @@ configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") }.configur
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// One profile for every shipped variant: foss, nightly and github run the same startup code, and
-// a per-variant profile left foss and nightly with library profiles only (#1301).
+// Stable FOSS and GitHub variants share the same startup profile (#1301).
 baselineProfile {
     mergeIntoMain = true
 }
