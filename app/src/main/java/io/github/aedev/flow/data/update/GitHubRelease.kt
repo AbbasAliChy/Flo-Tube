@@ -12,7 +12,7 @@ private const val LEGACY_FOSS_PREFIX = "flow-foss"
 private const val UNIVERSAL_APK = "flotube.apk"
 private const val LEGACY_UNIVERSAL_APK = "flow.apk"
 private const val APK_SUFFIX = ".apk"
-private val NightlyApk = Regex("""flow-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
+private val NightlyApk = Regex("""(?:flotube|flow)-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
 
 @Serializable
 internal data class GitHubRelease(
@@ -83,11 +83,11 @@ internal fun selectApk(
 ): GitHubAsset? {
     val github =
         assets.filter {
-            it.name.endsWith(APK_SUFFIX, ignoreCase = true) && !it.name.startsWith(FOSS_PREFIX, ignoreCase = true) && !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
+            it.name.endsWith(APK_SUFFIX, ignoreCase = true) &&\n                !it.name.startsWith(FOSS_PREFIX, ignoreCase = true) &&\n                !it.name.startsWith(LEGACY_FOSS_PREFIX, ignoreCase = true)
         }
-    val splits = github.filter { asset -> supportedAbis.any { (asset.name.equals("flotube-$it.apk", ignoreCase = true) || asset.name.equals("flow-$it.apk", ignoreCase = true)) } }
+    val splits =\n        github.filter { asset -> supportedAbis.any { abi -> asset.name.equals("flotube-$abi.apk", ignoreCase = true) || asset.name.equals("flow-$abi.apk", ignoreCase = true) } }
     if (splits.isNotEmpty()) {
-        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { (it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true)) } }
+        return supportedAbis.firstNotNullOfOrNull { abi ->\n            splits.firstOrNull { it.name.equals("flotube-$abi.apk", ignoreCase = true) || it.name.equals("flow-$abi.apk", ignoreCase = true) }\n        }
     }
     val publishesSplits = github.any { it.name.startsWith("flotube-", ignoreCase = true) || it.name.startsWith("flow-", ignoreCase = true) }
     if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) || it.name.equals(LEGACY_UNIVERSAL_APK, ignoreCase = true) }) return null
