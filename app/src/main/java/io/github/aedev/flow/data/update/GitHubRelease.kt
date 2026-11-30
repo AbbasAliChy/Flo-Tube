@@ -7,8 +7,10 @@ import java.time.Instant
 
 private val ReleaseJson = Json { ignoreUnknownKeys = true }
 private const val SHA256_PREFIX = "sha256:"
-private const val FOSS_PREFIX = "flotube-foss"\nprivate const val LEGACY_FOSS_PREFIX = "flow-foss"
-private const val UNIVERSAL_APK = "flotube.apk"\nprivate const val LEGACY_UNIVERSAL_APK = "flow.apk"
+private const val FOSS_PREFIX = "flotube-foss"
+private const val LEGACY_FOSS_PREFIX = "flow-foss"
+private const val UNIVERSAL_APK = "flotube.apk"
+private const val LEGACY_UNIVERSAL_APK = "flow.apk"
 private const val APK_SUFFIX = ".apk"
 private val NightlyApk = Regex("""flow-nightly-(\d+)\.apk""", RegexOption.IGNORE_CASE)
 
