@@ -148,7 +148,7 @@ jobs:
           ./gradlew :app:lintGithubRelease :app:lintFossRelease
           --build-cache --stacktrace
 
-  # Stable-only build: no nightly variant or rolling prerelease.
+  # Stable-only build and release pipeline.
   build:
     name: Build Stable APKs
     runs-on: ubuntu-24.04
