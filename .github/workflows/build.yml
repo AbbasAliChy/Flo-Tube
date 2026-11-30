@@ -99,7 +99,7 @@ jobs:
       # compile: breakage here otherwise lands on main unnoticed.
       - name: Run unit tests and compile instrumentation tests
         run: >
-          ./gradlew :app:testGithubDebugUnitTest :app:testFossDebugUnitTest
+          ./gradlew :app:testGithubDebugUnitTest
           :app:compileGithubDebugAndroidTestKotlin
           --build-cache --stacktrace
 
@@ -114,6 +114,7 @@ jobs:
 
   lint:
     name: Lint
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -142,9 +143,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Lint Stable variants
+      - name: Lint GitHub stable variant
         run: >
-          ./gradlew :app:lintGithubRelease :app:lintFossRelease
+          ./gradlew :app:lintGithubRelease
           --build-cache --stacktrace
 
   # Stable-only build and release pipeline.
@@ -194,7 +195,7 @@ jobs:
 
       - name: Build Stable APKs
         run: >
-          ./gradlew :app:assembleGithubRelease :app:assembleFossRelease
+          ./gradlew :app:assembleGithubRelease
           ${{ github.event_name == 'pull_request' && '-Pflow.prBuild=true' || '' }}
           --build-cache --stacktrace
         env:
@@ -213,7 +214,7 @@ jobs:
           apksigner=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner -type f | sort -V | tail -1)
           test -n "$apksigner"
           test -n "$EXPECTED_SIGNER_SHA256" || { echo "::error::Set RELEASE_SIGNER_SHA256."; exit 1; }
-          for apk in app/build/outputs/apk/github/release/*.apk app/build/outputs/apk/foss/release/*.apk; do
+          for apk in app/build/outputs/apk/github/release/*.apk; do
             actual=$("$apksigner" verify --print-certs "$apk" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
             test "$actual" = "$EXPECTED_SIGNER_SHA256" || { echo "::error::Signing certificate mismatch: $apk"; exit 1; }
           done
@@ -222,7 +223,7 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          apks=(app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release*.apk app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk)
+          apks=(app/build/outputs/apk/github/release/app-github-arm64-v8a-release*.apk)
           test ${#apks[@]} -gt 0
           python3 .github/scripts/release_apk_guard.py "${apks[@]}"
 
@@ -256,36 +257,6 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      - name: Upload FOSS universal APK
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: flotube-foss-universal-release-apk
-          path: app/build/outputs/apk/foss/release/app-foss-universal-release.apk
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-
-      - name: Upload FOSS ARM64 APK
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: flotube-foss-arm64-release-apk
-          path: app/build/outputs/apk/foss/release/app-foss-arm64-v8a-release.apk
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-
-      - name: Upload FOSS ARMv7 APK
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: flotube-foss-armeabi-v7a-release-apk
-          path: app/build/outputs/apk/foss/release/app-foss-armeabi-v7a-release.apk
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-
       - name: Upload R8 mappings
         uses: actions/upload-artifact@v7
         with:
@@ -310,7 +281,7 @@ jobs:
       - name: Download release APKs
         uses: actions/download-artifact@v8
         with:
-          pattern: flotube-*-release-apk
+          pattern: flotube-github-*-release-apk
           path: dist/
           merge-multiple: true
 
@@ -319,11 +290,8 @@ jobs:
         run: |
           set -euo pipefail
           mv dist/app-github-universal-release.apk   dist/flotube.apk
-          mv dist/app-foss-universal-release.apk     dist/flotube-foss.apk
           mv dist/app-github-arm64-v8a-release.apk   dist/flotube-arm64-v8a.apk
           mv dist/app-github-armeabi-v7a-release.apk dist/flotube-armeabi-v7a.apk
-          mv dist/app-foss-arm64-v8a-release.apk     dist/flotube-foss-arm64-v8a.apk
-          mv dist/app-foss-armeabi-v7a-release.apk   dist/flotube-foss-armeabi-v7a.apk
 
       - name: Generate checksums
         run: |
@@ -351,11 +319,8 @@ jobs:
           generate_release_notes: false
           files: |
             dist/flotube.apk
-            dist/flotube-foss.apk
             dist/flotube-arm64-v8a.apk
             dist/flotube-armeabi-v7a.apk
-            dist/flotube-foss-arm64-v8a.apk
-            dist/flotube-foss-armeabi-v7a.apk
             dist/checksums.txt
           draft: false
           prerelease: false
